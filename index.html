@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Shapes</title>
+<style>
+body
+{
+	font-family: Arial, sans-serif;
+	margin: 20px;
+}
+
+#names
+{
+	min-height: 50px;
+	border: 1px solid #000;
+	padding: 10px;
+	margin-bottom: 20px;
+}
+
+.name
+{
+	display: inline-block;
+	padding: 6px 12px;
+	margin: 4px;
+	border: 1px solid #000;
+	background: #eee;
+	cursor: grab;
+}
+
+.box
+{
+	display: inline-block;
+	width: 220px;
+	margin: 10px;
+	text-align: center;
+	vertical-align: top;
+}
+
+.box img
+{
+	width: 150px;
+	height: 150px;
+	object-fit: contain;
+}
+
+.drop
+{
+	height: 40px;
+	border: 1px dashed #000;
+}
+</style>
+</head>
+<body>
+
+<h1>Match the names to the shapes</h1>
+
+<div id="names"></div>
+
+<div id="shapes"></div>
+
+<p>
+Your name: <input type="text" id="player">
+</p>
+
+<button onclick="resetAll()">Reset</button>
+<button id="submit" onclick="sendAnswers()">Submit</button>
+<p id="status"></p>
+
+<script>
+var sheetUrl = "PASTE_YOUR_WEB_APP_URL_HERE";
+var nameList = ["Kiki", "Bouba", "Plunk", "Yarps", "Flogal", "Tentrite", "Slando", "Jimble"];
+var shapeOrder = [6, 3, 8, 1, 5, 2, 7, 4];
+var dragged = null;
+
+function shuffle(list)
+{
+	var copy = list.slice();
+	for (var i = copy.length - 1; i > 0; i--)
+	{
+		var j = Math.floor(Math.random() * (i + 1));
+		var temp = copy[i];
+		copy[i] = copy[j];
+		copy[j] = temp;
+	}
+	return copy;
+}
+
+function makeName(text)
+{
+	var tag = document.createElement("div");
+	tag.className = "name";
+	tag.textContent = text;
+	tag.draggable = true;
+	tag.ondragstart = function()
+	{
+		dragged = tag;
+	};
+	return tag;
+}
+
+function allowDrop(area)
+{
+	area.ondragover = function(e)
+	{
+		e.preventDefault();
+	};
+	area.ondrop = function(e)
+	{
+		e.preventDefault();
+		if (dragged == null)
+		{
+			return;
+		}
+		if (area.className == "drop" && area.firstChild != null)
+		{
+			document.getElementById("names").appendChild(area.firstChild);
+		}
+		area.appendChild(dragged);
+		dragged = null;
+	};
+}
+
+function buildShapes()
+{
+	var holder = document.getElementById("shapes");
+	holder.innerHTML = "";
+	for (var i = 0; i < shapeOrder.length; i++)
+	{
+		var box = document.createElement("div");
+		box.className = "box";
+
+		var img = document.createElement("img");
+		img.src = "shapes/" + shapeOrder[i] + ".png";
+		img.draggable = false;
+
+		var drop = document.createElement("div");
+		drop.className = "drop";
+		drop.setAttribute("data-shape", shapeOrder[i]);
+		allowDrop(drop);
+
+		box.appendChild(img);
+		box.appendChild(drop);
+		holder.appendChild(box);
+	}
+}
+
+function buildNames()
+{
+	var holder = document.getElementById("names");
+	holder.innerHTML = "";
+	var mixed = shuffle(nameList);
+	for (var i = 0; i < mixed.length; i++)
+	{
+		holder.appendChild(makeName(mixed[i]));
+	}
+	allowDrop(holder);
+}
+
+function resetAll()
+{
+	buildShapes();
+	buildNames();
+	document.getElementById("status").textContent = "";
+	document.getElementById("submit").disabled = false;
+}
+
+function sendAnswers()
+{
+	var answers = {};
+	var drops = document.querySelectorAll(".drop");
+	for (var i = 0; i < drops.length; i++)
+	{
+		var shape = drops[i].getAttribute("data-shape");
+		if (drops[i].firstChild != null)
+		{
+			answers[shape] = drops[i].firstChild.textContent;
+		}
+		else
+		{
+			answers[shape] = "";
+		}
+	}
+
+	var data = {
+		player: document.getElementById("player").value,
+		answers: answers
+	};
+
+	document.getElementById("submit").disabled = true;
+	document.getElementById("status").textContent = "Sending...";
+
+	fetch(sheetUrl, {
+		method: "POST",
+		mode: "no-cors",
+		headers: { "Content-Type": "text/plain" },
+		body: JSON.stringify(data)
+	})
+	.then(function()
+	{
+		document.getElementById("status").textContent = "Sent. Thanks!";
+	})
+	.catch(function()
+	{
+		document.getElementById("status").textContent = "Could not send. Try again.";
+		document.getElementById("submit").disabled = false;
+	});
+}
+
+resetAll();
+</script>
+
+</body>
+</html>
