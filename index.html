@@ -59,7 +59,7 @@ body
 <div id="shapes"></div>
 
 <p>
-Your name: <input type="text" id="player">
+User: <input type="text" id="user">
 </p>
 
 <button onclick="resetAll()">Reset</button>
@@ -67,7 +67,7 @@ Your name: <input type="text" id="player">
 <p id="status"></p>
 
 <script>
-var sheetUrl = "PASTE_YOUR_WEB_APP_URL_HERE";
+var sheetUrl = "https://docs.google.com/spreadsheets/d/1gqFXjL8C4TZrS5NXMT9OAFAl7fWiS1mIS7TvJFdP9YA/edit?usp=sharing";
 var nameList = ["Kiki", "Bouba", "Plunk", "Yarps", "Flogal", "Tentrite", "Slando", "Jimble"];
 var shapeOrder = [6, 3, 8, 1, 5, 2, 7, 4];
 var dragged = null;
@@ -182,7 +182,7 @@ function sendAnswers()
 	}
 
 	var data = {
-		player: document.getElementById("player").value,
+		user: document.getElementById("user").value,
 		answers: answers
 	};
 
