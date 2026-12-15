@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shapes</title>
 <style>
 body
@@ -24,7 +25,14 @@ body
 	margin: 4px;
 	border: 1px solid #000;
 	background: #eee;
-	cursor: grab;
+	cursor: pointer;
+	user-select: none;
+}
+
+.selected
+{
+	background: #ff9;
+	border: 2px solid #000;
 }
 
 .box
@@ -47,6 +55,7 @@ body
 {
 	height: 40px;
 	border: 1px dashed #000;
+	cursor: pointer;
 }
 </style>
 </head>
@@ -71,6 +80,7 @@ var sheetUrl = "https://script.google.com/macros/s/AKfycbzdXr_2xo8j2ndt-R8jQGe7j
 var nameList = ["Kiki", "Bouba", "Plunk", "Yarps", "Flogal", "Tentrite", "Slando", "Jimble"];
 var shapeOrder = [6, 3, 8, 1, 5, 2, 7, 4];
 var dragged = null;
+var selected = null;
 
 function shuffle(list)
 {
@@ -95,7 +105,43 @@ function makeName(text)
 	{
 		dragged = tag;
 	};
+	tag.onclick = function(e)
+	{
+		e.stopPropagation();
+		if (selected != null && selected.parentNode != tag.parentNode)
+		{
+			placeName(tag.parentNode, selected);
+			return;
+		}
+		if (selected == tag)
+		{
+			unselect();
+			return;
+		}
+		unselect();
+		selected = tag;
+		tag.classList.add("selected");
+	};
 	return tag;
+}
+
+function unselect()
+{
+	if (selected != null)
+	{
+		selected.classList.remove("selected");
+	}
+	selected = null;
+}
+
+function placeName(area, tag)
+{
+	if (area.className == "drop" && area.firstChild != null && area.firstChild != tag)
+	{
+		document.getElementById("names").appendChild(area.firstChild);
+	}
+	area.appendChild(tag);
+	unselect();
 }
 
 function allowDrop(area)
@@ -111,12 +157,15 @@ function allowDrop(area)
 		{
 			return;
 		}
-		if (area.className == "drop" && area.firstChild != null)
-		{
-			document.getElementById("names").appendChild(area.firstChild);
-		}
-		area.appendChild(dragged);
+		placeName(area, dragged);
 		dragged = null;
+	};
+	area.onclick = function()
+	{
+		if (selected != null)
+		{
+			placeName(area, selected);
+		}
 	};
 }
 
@@ -158,6 +207,7 @@ function buildNames()
 
 function resetAll()
 {
+	selected = null;
 	buildShapes();
 	buildNames();
 	document.getElementById("status").textContent = "";
